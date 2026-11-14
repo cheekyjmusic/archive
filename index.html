@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cheeky J - Retro Music Forum</title>
+    <!-- Retro Pixel Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+    <style>
+        /* =========================================================
+           Reset & Retro CRT Aesthetic Base
+           ========================================================= */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: #5b92bd; /* Reference image sky blue */
+            background-image: linear-gradient(rgba(0, 0, 0, 0.05) 50%, transparent 50%);
+            background-size: 100% 4px;
+            color: #000;
+            font-family: 'VT323', monospace;
+            font-size: 18px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-bottom: 90px;
+            position: relative;
+        }
+
+        /* --- Fullscreen CRT Overlay --- */
+        .crt-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: linear-gradient(
+                rgba(18, 16, 16, 0) 50%, 
+                rgba(0, 0, 0, 0.18) 50%
+            ), linear-gradient(
+                90deg,
+                rgba(255, 0, 0, 0.02),
+                rgba(0, 255, 0, 0.01),
+                rgba(0, 0, 255, 0.02)
+            );
+            background-size: 100% 3px, 6px 100%;
+            pointer-events: none;
+            z-index: 9999;
+        }
+
+        /* =========================================================
+           Top Navigation Header (Turnt Plug-Ins Style)
+           ========================================================= */
+        .top-bar {
+            width: 100%;
+            background: #d4d4d4;
+            border-bottom: 3px solid #000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 20px;
+            box-shadow: 0 3px 0 rgba(0,0,0,0.2);
+            position: relative;
+            z-index: 10;
+        }
+
+        /* --- Top Logo & Microsoft-Inspired Hover Underline --- */
+        .logo-container {
+            position: relative;
+            display: inline-block;
+            padding-bottom: 6px;
+            cursor: pointer;
+        }
+
+        .logo {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 20px;
+            font-weight: bold;
+            color: #000;
+            text-transform: uppercase;
+            letter-spacing: -1px;
+        }
+
+        .logo-underline {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0%;
+            height: 4px;
+            display: flex;
+            align-items: center;
+            overflow: hidden;
+            transition: width 0.35s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        .logo-container:hover .logo-underline {
+            width: 100%;
+        }
+
+        .square {
+            width: 6px;
+            height: 4px;
+            flex-shrink: 0;
+        }
+
+        .sq-pink { background: #ff55aa; }
+        .sq-green { background: #00ff66; }
+        .sq-yellow { background: #ffff00; }
+
+        .underline-line {
+            flex-grow: 1;
+            height: 3px;
+            background: #000;
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 10px;
+        }
+
+        .nav-tab {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 11px;
+            background: #b8b8b8;
+            color: #000;
+            text-decoration: none;
+            padding: 8px 16px;
+            border: 2px solid #000;
+            box-shadow: inset -2px -2px 0px #808080, inset 2px 2px 0px #ffffff, 2px 2px 0px #000;
+            cursor: pointer;
+            transition: all 0.1s;
+        }
+
+        .nav-tab:hover {
+            background: #c6c6c6;
+        }
+
+        .nav-tab.active {
+            background: #a0a0a0;
+            box-shadow: inset 2px 2px 0px #505050, inset -2px -2px 0px #ffffff;
+        }
+
+        /* --- Glitch / Stutter Button Effect --- */
+        @keyframes glitch-jitter {
+            0% { transform: translate(0, 0) skew(0deg); filter: hue-rotate(0deg); }
+            20% { transform: translate(-4px, 2px) skew(-6deg); filter: hue-rotate(90deg) invert(0.2); }
+            40% { transform: translate(4px, -3px) skew(8deg); filter: hue-rotate(180deg); }
+            60% { transform: translate(-3px, -1px) skew(-4deg); filter: hue-rotate(270deg); }
+            80% { transform: translate(2px, 3px) skew(5deg); filter: hue-rotate(45deg); }
+            100% { transform: translate(0, 0) skew(0deg); filter: hue-rotate(0deg); }
+        }
+
+        .glitching {
+            animation: glitch-jitter 0.2s infinite steps(2) !important;
+            background: #ff55aa !important;
+            color: #ffffff !important;
+        }
+
+        /* =========================================================
+           Main Wrapper & Reference Banners
+           ========================================================= */
+        .page-container {
+            width: 100%;
+            max-width: 920px;
+            padding: 20px 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            z-index: 5;
+        }
+
+        /* Yellow Announcement Banner (From reference image) */
+        .yellow-banner {
+            background-color: #f1ec6b;
+            border: 3px solid #000;
+            padding: 18px 22px;
+            box-shadow: 4px 4px 0px #000;
+        }
+
+        .yellow-banner h1 {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 18px;
+            color: #000;
+            margin-bottom: 12px;
+            line-height: 1.4;
+        }
+
+        .yellow-banner p {
+            font-family: 'VT323', monospace;
+            font-size: 22px;
+            color: #000;
+            line-height: 1.3;
+        }
+
+        /* Dark Blue Sub-Banner */
+        .sub-banner {
+            background: #06165c;
+            border: 3px solid #000;
+            color: #ffffff;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 12px;
+            text-align: center;
+            padding: 12px;
+            box-shadow: 4px 4px 0px #000;
+            letter-spacing: 1px;
+        }
+
+        /* =========================================================
+           Forum Board & Sidebar Layout
+           ========================================================= */
+        .board-container {
+            background: #d4d4d4;
+            border: 3px solid #000;
+            box-shadow: 5px 5px 0px #000;
+            display: flex;
+            flex-direction: row;
+            overflow: hidden;
+        }
+
+        /* --- Left Sidebar (Profile) --- */
+        .profile-column {
+            width: 240px;
+            flex-shrink: 0;
+            background: #c0c0c0;
+            border-right: 3px solid #000;
+            padding: 20px 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            box-shadow: inset -2px 0 0 #e0e0e0;
+        }
+
+        .profile-image-wrapper {
+            width: 130px;
+            height: 130px;
+            background: #000;
+            border: 2px solid #000;
+            padding: 3px;
+            background: #fff;
+            box-shadow: 3px 3px 0px #000;
+            margin-bottom: 15px;
+            position: relative;
+        }
+
+        .profile-image-wrapper img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .profile-description {
+            font-family: 'VT323', monospace;
+            font-size: 19px;
+            color: #000;
+            text-align: center;
+            line-height: 1.3;
+            background: #fff;
+            border: 2px solid #000;
+            padding: 10px;
+            box-shadow: 2px 2px 0px #000;
+            width: 100%;
+        }
+
+        /* --- Right Column (Track List) --- */
+        .posts-column {
+            flex-grow: 1;
+            padding: 16px;
+            background: #e4e4e4;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            min-width: 0;
+        }
+
+        .post-row {
+            background: #ffffff;
+            border: 2px solid #000;
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            box-shadow: 3px 3px 0px #000;
+            position: relative;
+        }
+
+        /* =========================================================
+           3D Stuttering CD Animation & Sparkles
+           ========================================================= */
+        .cd-wrapper {
+            position: relative;
+            width: 75px;
+            height: 75px;
+            margin-right: 20px;
+            perspective: 600px;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .cd {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background-size: cover;
+            background-position: center;
+            border: 2px solid #000;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.4);
+            /* Low framerate stutter spin using steps(8) */
+            animation: stutter-spin 1.6s infinite steps(8);
+            transform-style: preserve-3d;
+            position: relative;
+        }
+
+        /* Iridescent CD Reflection Overlay */
+        .cd::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            border-radius: 50%;
+            background: conic-gradient(
+                from 0deg, 
+                rgba(255,255,255,0.1) 0deg, 
+                rgba(255,255,255,0.85) 45deg, 
+                rgba(255,255,255,0.1) 90deg, 
+                rgba(255,255,255,0.1) 180deg, 
+                rgba(255,255,255,0.85) 225deg, 
+                rgba(255,255,255,0.1) 270deg, 
+                rgba(255,255,255,0.1) 360deg
+            );
+            mix-blend-mode: overlay;
+        }
+
+        /* Center Hole */
+        .cd::before {
+            content: '';
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: 18px; height: 18px;
+            background: #ffffff;
+            border: 2px solid #000;
+            border-radius: 50%;
+            z-index: 2;
+        }
+
+        @keyframes stutter-spin {
+            0% { transform: rotateX(22deg) rotateY(0deg); }
+            100% { transform: rotateX(22deg) rotateY(360deg); }
+        }
+
+        /* Hover Sparkles */
+        .sparkle {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            background: #fff;
+            clip-path: polygon(50% 0%, 65% 35%, 100% 50%, 65% 65%, 50% 100%, 35% 65%, 0% 50%, 35% 35%);
+            border: 1px solid #000;
+            pointer-events: none;
+            z-index: 10;
+            animation: floatUpFade 0.65s forwards linear;
+        }
+
+        @keyframes floatUpFade {
+            0% { transform: translateY(0) scale(0.6) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(-35px) scale(1.3) rotate(45deg); opacity: 0; }
+        }
+
+        /* Track Text & Actions */
+        .post-details {
+            flex-grow: 1;
+            z-index: 2;
+            overflow: hidden;
+        }
+
+        .post-title {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 13px;
+            color: #000;
+            margin-bottom: 8px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .post-meta {
+            font-family: 'VT323', monospace;
+            font-size: 18px;
+            color: #444;
+            margin-bottom: 10px;
+        }
+
+        .post-action {
+            display: inline-block;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 10px;
+            color: #000;
+            background: #f1ec6b;
+            border: 2px solid #000;
+            padding: 6px 12px;
+            cursor: pointer;
+            box-shadow: 2px 2px 0px #000;
+            transition: all 0.1s;
+        }
+
+        .post-action:hover {
+            background: #fff875;
+            transform: translate(-1px, -1px);
+            box-shadow: 3px 3px 0px #000;
+        }
+
+        /* =========================================================
+           Bottom Audio Player (Retro Fixed Bar)
+           ========================================================= */
+        .media-player {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 65px;
+            background: #d4d4d4;
+            border-top: 3px solid #000;
+            box-shadow: 0 -3px 0 rgba(0,0,0,0.3);
+            display: flex;
+            align-items: center;
+            padding: 0 20px;
+            z-index: 100;
+        }
+
+        .player-info {
+            display: flex;
+            flex-direction: column;
+            width: 230px;
+            z-index: 2;
+            color: #000;
+            flex-shrink: 0;
+        }
+        
+        .player-title { 
+            font-family: 'Press Start 2P', monospace; 
+            font-size: 10px; 
+            white-space: nowrap; 
+            overflow: hidden; 
+            text-overflow: ellipsis; 
+            margin-bottom: 4px;
+        }
+        
+        .player-status { 
+            font-family: 'VT323', monospace; 
+            font-size: 16px; 
+            color: #333; 
+        }
+
+        /* --- Animated Pixel Flame Cursor on Progress Bar --- */
+        .progress-bar-container {
+            flex-grow: 1;
+            margin: 0 20px;
+            height: 18px;
+            background: #ffffff;
+            border: 2px solid #000;
+            box-shadow: inset 2px 2px 0px #808080;
+            position: relative;
+            z-index: 2;
+            cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cstyle%3E@keyframes flame%7B0%25%7Bfill:%23ff0033%7D50%25%7Bfill:%23ffcc00%7D100%25%7Bfill:%23ff6600%7D%7D.flame%7Banimation:flame 0.15s infinite steps(2)%7D%3C/style%3E%3Cpath class='flame' fill='%23ff3300' d='M7 0h2v2H7zM5 2h6v2H5zM4 4h8v3H4zM5 7h6v3H5zM6 10h4v3H6zM7 13h2v2H7z'/%3E%3Cpath fill='%23ffff00' d='M6 4h4v3H6zM7 7h2v3H7z'/%3E%3C/svg%3E") 12 20, pointer;
+        }
+
+        .progress-fill {
+            width: 0%;
+            height: 100%;
+            background: #06165c;
+            transition: width 0.1s linear;
+        }
+
+        /* Footer Copyright Styling */
+        .board-footer {
+            text-align: center;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 10px;
+            color: #000;
+            margin-top: 10px;
+            padding: 8px;
+            letter-spacing: 1px;
+            text-transform: lowercase;
+        }
+
+        /* =========================================================
+           Responsive Design (Mobile Stack)
+           ========================================================= */
+        @media (max-width: 680px) {
+            .board-container {
+                flex-direction: column;
+            }
+
+            .profile-column {
+                width: 100%;
+                border-right: none;
+                border-bottom: 3px solid #000;
+                flex-direction: row;
+                gap: 15px;
+                padding: 15px;
+            }
+
+            .profile-image-wrapper {
+                width: 75px;
+                height: 75px;
+                margin-bottom: 0;
+                flex-shrink: 0;
+            }
+
+            .profile-description {
+                text-align: left;
+                font-size: 16px;
+            }
+
+            .top-bar {
+                flex-direction: column;
+                gap: 12px;
+                align-items: center;
+            }
+
+            .player-info {
+                width: 130px;
+            }
+            
+            .player-title {
+                font-size: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Subtle CRT Scanline Overlay -->
+    <div class="crt-overlay"></div>
+
+    <!-- Top Retro Header / Nav (Turnt Plug-Ins Style) -->
+    <header class="top-bar">
+        <div class="logo-container">
+            <div class="logo">CHEEKY J</div>
+            <div class="logo-underline">
+                <span class="square sq-pink"></span>
+                <span class="square sq-green"></span>
+                <span class="square sq-yellow"></span>
+                <span class="underline-line"></span>
+            </div>
+        </div>
+        <nav class="nav-tabs">
+            <a class="nav-tab active">Music</a>
+            <a class="nav-tab glitchable">Shop</a>
+            <a class="nav-tab glitchable">Contact</a>
+        </nav>
+    </header>
+
+    <!-- Main Container -->
+    <main class="page-container">
+
+        <!-- Yellow Welcome Box (Matching reference screenshot) -->
+        <section class="yellow-banner">
+            <h1>The Archive</h1>
+            <p>A collection of boutique audio tracks and unreleased experiments. Select disc and play.*</p>
+        </section>
+
+        <!-- Dark Blue Sub-Banner -->
+        <div class="sub-banner">
+            -*- AUDIO LIBRARY -*-
+        </div>
+
+        <!-- Main Board Layout -->
+        <div class="board-container">
+            
+            <!-- Left Profile Panel -->
+            <aside class="profile-column">
+                <div class="profile-image-wrapper">
+                    <!-- Customizable Avatar Image -->
+                    <img src="BlueRose.png" alt="Artist Avatar">
+                </div>
+                <div class="profile-description">
+                    <strong>Cheeky J</strong><br>
+                    Independent producer, vocalist & sound designer. All beats encoded for maximum aura.
+                </div>
+            </aside>
+
+            <!-- Right Track Listings -->
+            <section class="posts-column" id="posts-container">
+
+                <!-- ==================== DUPLICATE TRACK BLOCK START ==================== -->
+                <!-- Copy from here to duplicate tracks -->
+                <div class="post-row track-item" 
+                     data-title="Polar.mp3" 
+                     data-audio="tracks/polar.mp3">
+                     
+                    <div class="cd-wrapper" title="Click Disc to Play">
+                        <!-- Custom CD Cover Image Placeholder -->
+                        <div class="cd" style="background-image: url('SSNSCD.png');"></div>
+                    </div>
+                    
+                    <div class="post-details">
+                        <div class="post-title">Polar.mp3</div>
+                        <div class="post-meta">Status: Ready | Bitrate: 320kbps</div>
+                        <div class="post-action trigger-play">Play Track</div>
+                    </div>
+                </div>
+                <!-- ==================== DUPLICATE TRACK BLOCK END ==================== -->
+
+            </section>
+        </div>
+
+        <footer class="board-footer">
+            © Cheeky J 2026
+        </footer>
+    </main>
+
+    <!-- Bottom Fixed Retro Audio Player -->
+    <footer class="media-player">
+        <div class="player-info">
+            <div class="player-title" id="player-title">System Idle...</div>
+            <div class="player-status" id="player-status">Ready</div>
+        </div>
+        <div class="progress-bar-container">
+            <div class="progress-fill" id="progress-fill"></div>
+        </div>
+    </footer>
+
+    <!-- Audio Element -->
+    <audio id="global-audio"></audio>
+
+    <script>
+        // --- DOM References ---
+        const audio = document.getElementById('global-audio');
+        const playerTitle = document.getElementById('player-title');
+        const playerStatus = document.getElementById('player-status');
+        const progressFill = document.getElementById('progress-fill');
+
+        // --- Track & Sparkle Logic ---
+        function initializeTracks() {
+            const trackItems = document.querySelectorAll('.track-item');
+
+            trackItems.forEach(item => {
+                const cdWrapper = item.querySelector('.cd-wrapper');
+                const actionBtn = item.querySelector('.trigger-play');
+                const audioUrl = item.getAttribute('data-audio');
+                const songTitle = item.getAttribute('data-title');
+                
+                let sparkleInterval;
+
+                // Create sparkles on CD hover
+                cdWrapper.addEventListener('mouseenter', () => {
+                    sparkleInterval = setInterval(() => createSparkle(cdWrapper), 140);
+                });
+                
+                cdWrapper.addEventListener('mouseleave', () => {
+                    clearInterval(sparkleInterval);
+                });
+
+                // Play Audio on CD Click
+                cdWrapper.addEventListener('click', () => {
+                    playAudio(audioUrl, songTitle);
+                });
+                
+                // Play Audio on Action Button Click
+                if (actionBtn) {
+                    actionBtn.addEventListener('click', () => {
+                        playAudio(audioUrl, songTitle);
+                    });
+                }
+            });
+        }
+
+        function createSparkle(container) {
+            const sparkle = document.createElement('div');
+            sparkle.className = 'sparkle';
+            
+            const x = Math.random() * 55;
+            const y = Math.random() * 55;
+            
+            sparkle.style.left = `${x}px`;
+            sparkle.style.top = `${y}px`;
+            
+            container.appendChild(sparkle);
+
+            setTimeout(() => {
+                if (sparkle.parentNode === container) {
+                    container.removeChild(sparkle);
+                }
+            }, 650);
+        }
+
+        function playAudio(audioUrl, title) {
+            if (audio.src === audioUrl && !audio.paused) {
+                audio.pause();
+                playerStatus.textContent = "Paused";
+                return;
+            }
+
+            audio.src = audioUrl;
+            playerTitle.textContent = title;
+            playerStatus.textContent = "Playing...";
+            audio.play();
+        }
+
+        // Update progress bar
+        audio.addEventListener('timeupdate', () => {
+            if (audio.duration) {
+                const percent = (audio.currentTime / audio.duration) * 100;
+                progressFill.style.width = `${percent}%`;
+            }
+        });
+
+        audio.addEventListener('ended', () => {
+            playerStatus.textContent = "Finished";
+            progressFill.style.width = '0%';
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initializeTracks();
+
+            // Glitch stutter effect for non-functional tab buttons (Shop & Contact)
+            document.querySelectorAll('.glitchable').forEach(tab => {
+                tab.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    tab.classList.add('glitching');
+                    setTimeout(() => {
+                        tab.classList.remove('glitching');
+                    }, 500);
+                });
+            });
+        });
+    </script>
+</body>
+</html>
