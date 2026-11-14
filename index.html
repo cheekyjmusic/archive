@@ -422,20 +422,50 @@
             bottom: 0;
             left: 0;
             width: 100%;
-            height: 65px;
+            min-height: 65px;
             background: #d4d4d4;
             border-top: 3px solid #000;
             box-shadow: 0 -3px 0 rgba(0,0,0,0.3);
             display: flex;
             align-items: center;
-            padding: 0 20px;
+            padding: 8px 20px;
             z-index: 100;
+        }
+
+        /* Play / Pause Toggle Button */
+        .player-btn {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 11px;
+            background: #f1ec6b;
+            color: #000;
+            border: 2px solid #000;
+            padding: 6px 10px;
+            cursor: pointer;
+            box-shadow: 2px 2px 0px #000;
+            flex-shrink: 0;
+            margin-right: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 44px;
+            height: 36px;
+            user-select: none;
+            transition: background 0.1s;
+        }
+
+        .player-btn:hover {
+            background: #fff875;
+        }
+
+        .player-btn:active {
+            transform: translate(1px, 1px);
+            box-shadow: 1px 1px 0px #000;
         }
 
         .player-info {
             display: flex;
             flex-direction: column;
-            width: 230px;
+            width: 200px;
             z-index: 2;
             color: #000;
             flex-shrink: 0;
@@ -456,24 +486,55 @@
             color: #333; 
         }
 
-        /* --- Animated Pixel Flame Cursor on Progress Bar --- */
+        /* --- Interactive & Smooth Progress Bar --- */
         .progress-bar-container {
             flex-grow: 1;
-            margin: 0 20px;
-            height: 18px;
+            margin: 0 14px;
+            height: 20px;
             background: #ffffff;
             border: 2px solid #000;
             box-shadow: inset 2px 2px 0px #808080;
             position: relative;
             z-index: 2;
             cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cstyle%3E@keyframes flame%7B0%25%7Bfill:%23ff0033%7D50%25%7Bfill:%23ffcc00%7D100%25%7Bfill:%23ff6600%7D%7D.flame%7Banimation:flame 0.15s infinite steps(2)%7D%3C/style%3E%3Cpath class='flame' fill='%23ff3300' d='M7 0h2v2H7zM5 2h6v2H5zM4 4h8v3H4zM5 7h6v3H5zM6 10h4v3H6zM7 13h2v2H7z'/%3E%3Cpath fill='%23ffff00' d='M6 4h4v3H6zM7 7h2v3H7z'/%3E%3C/svg%3E") 12 20, pointer;
+            user-select: none;
+            touch-action: none; /* Prevents mobile viewport scrolling while dragging scrub bar */
         }
 
         .progress-fill {
             width: 0%;
             height: 100%;
             background: #06165c;
-            transition: width 0.1s linear;
+            position: relative;
+            pointer-events: none;
+        }
+
+        /* Drag Handle Indicator */
+        .progress-handle {
+            position: absolute;
+            right: -6px;
+            top: -3px;
+            width: 10px;
+            height: 22px;
+            background: #f1ec6b;
+            border: 2px solid #000;
+            box-shadow: 1px 1px 0px #000;
+            display: none;
+        }
+
+        .progress-bar-container:hover .progress-handle,
+        .progress-bar-container.dragging .progress-handle {
+            display: block;
+        }
+
+        .time-display {
+            font-family: 'VT323', monospace;
+            font-size: 20px;
+            color: #000;
+            min-width: 90px;
+            text-align: right;
+            flex-shrink: 0;
+            margin-left: 6px;
         }
 
         /* Footer Copyright Styling */
@@ -492,6 +553,10 @@
            Responsive Design (Mobile Stack)
            ========================================================= */
         @media (max-width: 680px) {
+            body {
+                padding-bottom: 110px;
+            }
+
             .board-container {
                 flex-direction: column;
             }
@@ -523,12 +588,45 @@
                 align-items: center;
             }
 
+            .media-player {
+                flex-wrap: wrap;
+                padding: 10px 14px;
+                gap: 6px;
+                justify-content: space-between;
+            }
+
+            .player-btn {
+                margin-right: 8px;
+                min-width: 38px;
+                height: 32px;
+                font-size: 10px;
+                padding: 4px 8px;
+            }
+
             .player-info {
-                width: 130px;
+                width: auto;
+                flex-grow: 1;
+                flex-shrink: 1;
+                min-width: 0;
             }
             
             .player-title {
-                font-size: 8px;
+                font-size: 9px;
+            }
+
+            .player-status {
+                font-size: 15px;
+            }
+
+            .time-display {
+                font-size: 18px;
+                min-width: 75px;
+            }
+
+            .progress-bar-container {
+                width: 100%;
+                margin: 6px 0 2px 0;
+                order: 10; /* Clean full-width line for progress bar on mobile */
             }
         }
     </style>
@@ -562,7 +660,7 @@
         <!-- Yellow Welcome Box (Matching reference screenshot) -->
         <section class="yellow-banner">
             <h1>The Archive</h1>
-            <p>A collection of boutique audio tracks and unreleased experiments. Select disc and play.*</p>
+            <p>The stu is my buffet. Select a disc and play.*</p>
         </section>
 
         <!-- Dark Blue Sub-Banner -->
@@ -592,11 +690,11 @@
                 <!-- Copy from here to duplicate tracks -->
                 <div class="post-row track-item" 
                      data-title="Polar.mp3" 
-                     data-audio="tracks/polar.mp3">
+                     data-audio="tracks/Polar.mp3">
                      
                     <div class="cd-wrapper" title="Click Disc to Play">
                         <!-- Custom CD Cover Image Placeholder -->
-                        <div class="cd" style="background-image: url('SSNSCD.png');"></div>
+                        <div class="cd" style="background-image: url('Kiwi.png');"></div>
                     </div>
                     
                     <div class="post-details">
@@ -606,6 +704,54 @@
                     </div>
                 </div>
                 <!-- ==================== DUPLICATE TRACK BLOCK END ==================== -->
+				<div class="post-row track-item" 
+                     data-title="DesignerDreams.mp3" 
+                     data-audio="tracks/DesignerDreams.mp3">
+                     
+                    <div class="cd-wrapper" title="Click Disc to Play">
+                        <!-- Custom CD Cover Image Placeholder -->
+                        <div class="cd" style="background-image: url('Dove.png');"></div>
+                    </div>
+                    
+                    <div class="post-details">
+                        <div class="post-title">DesignerDreams.mp3</div>
+                        <div class="post-meta">Status: Ready | Bitrate: 320kbps</div>
+                        <div class="post-action trigger-play">Play Track</div>
+                    </div>
+                </div>
+				
+				<div class="post-row track-item" 
+                     data-title="DevilInMy<3.mp3" 
+                     data-audio="tracks/Drift.mp3">
+                     
+                    <div class="cd-wrapper" title="Click Disc to Play">
+                        <!-- Custom CD Cover Image Placeholder -->
+                        <div class="cd" style="background-image: url('SSNSdream.png');"></div>
+                    </div>
+                    
+                    <div class="post-details">
+                        <div class="post-title">DevilInMy<3.mp3</div>
+                        <div class="post-meta">Status: Ready | Bitrate: 320kbps</div>
+                        <div class="post-action trigger-play">Play Track</div>
+                    </div>
+                </div>
+				
+				<div class="post-row track-item" 
+                     data-title="CaucasianDiamonds.mp3" 
+                     data-audio="tracks/.mp3">
+                     
+                    <div class="cd-wrapper" title="Click Disc to Play">
+                        <!-- Custom CD Cover Image Placeholder -->
+                        <div class="cd" style="background-image: url('Caucasiandiamond.png');"></div>
+                    </div>
+                    
+                    <div class="post-details">
+                        <div class="post-title">CaucasianDiamonds.mp3</div>
+                        <div class="post-meta">Status: Pending | Bitrate: Null</div>
+                        <div class="post-action trigger-play">Whoops*</div>
+                    </div>
+                </div>
+				
 
             </section>
         </div>
@@ -617,13 +763,17 @@
 
     <!-- Bottom Fixed Retro Audio Player -->
     <footer class="media-player">
+        <button class="player-btn" id="play-pause-btn" title="Play / Pause" aria-label="Play or Pause">▶</button>
         <div class="player-info">
             <div class="player-title" id="player-title">System Idle...</div>
             <div class="player-status" id="player-status">Ready</div>
         </div>
-        <div class="progress-bar-container">
-            <div class="progress-fill" id="progress-fill"></div>
+        <div class="progress-bar-container" id="progress-container">
+            <div class="progress-fill" id="progress-fill">
+                <div class="progress-handle"></div>
+            </div>
         </div>
+        <div class="time-display" id="time-display">0:00 / 0:00</div>
     </footer>
 
     <!-- Audio Element -->
@@ -635,6 +785,12 @@
         const playerTitle = document.getElementById('player-title');
         const playerStatus = document.getElementById('player-status');
         const progressFill = document.getElementById('progress-fill');
+        const progressContainer = document.getElementById('progress-container');
+        const playPauseBtn = document.getElementById('play-pause-btn');
+        const timeDisplay = document.getElementById('time-display');
+
+        let isDragging = false;
+        let animationFrameId = null;
 
         // --- Track & Sparkle Logic ---
         function initializeTracks() {
@@ -691,29 +847,151 @@
         }
 
         function playAudio(audioUrl, title) {
-            if (audio.src === audioUrl && !audio.paused) {
-                audio.pause();
-                playerStatus.textContent = "Paused";
+            // Toggle play/pause if clicking the active playing track
+            if (audio.src.endsWith(encodeURI(audioUrl)) || audio.src === audioUrl) {
+                if (!audio.paused) {
+                    audio.pause();
+                } else {
+                    audio.play();
+                }
                 return;
             }
 
             audio.src = audioUrl;
             playerTitle.textContent = title;
             playerStatus.textContent = "Playing...";
-            audio.play();
+            audio.play().catch(err => console.log("Playback error:", err));
         }
 
-        // Update progress bar
-        audio.addEventListener('timeupdate', () => {
-            if (audio.duration) {
-                const percent = (audio.currentTime / audio.duration) * 100;
-                progressFill.style.width = `${percent}%`;
+        // --- Play / Pause Toggle Button Handler ---
+        playPauseBtn.addEventListener('click', () => {
+            if (!audio.src) {
+                // If no audio loaded yet, load first available track
+                const firstTrack = document.querySelector('.track-item');
+                if (firstTrack) {
+                    const audioUrl = firstTrack.getAttribute('data-audio');
+                    const songTitle = firstTrack.getAttribute('data-title');
+                    playAudio(audioUrl, songTitle);
+                }
+                return;
+            }
+
+            if (audio.paused) {
+                audio.play();
+            } else {
+                audio.pause();
             }
         });
 
+        // Sync Audio State & UI
+        audio.addEventListener('play', () => {
+            playPauseBtn.textContent = '❚❚';
+            playerStatus.textContent = "Playing...";
+            startSmoothProgress();
+        });
+
+        audio.addEventListener('pause', () => {
+            playPauseBtn.textContent = '▶';
+            playerStatus.textContent = "Paused";
+            stopSmoothProgress();
+            updateProgress(); // Sync frame on pause
+        });
+
         audio.addEventListener('ended', () => {
+            playPauseBtn.textContent = '▶';
             playerStatus.textContent = "Finished";
             progressFill.style.width = '0%';
+            stopSmoothProgress();
+            updateTimeDisplay(0, audio.duration || 0);
+        });
+
+        // --- Time Formatting Helper ---
+        function formatTime(seconds) {
+            if (isNaN(seconds) || seconds < 0) return "0:00";
+            const mins = Math.floor(seconds / 60);
+            const secs = Math.floor(seconds % 60);
+            return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+        }
+
+        function updateTimeDisplay(current, duration) {
+            timeDisplay.textContent = `${formatTime(current)} / ${formatTime(duration)}`;
+        }
+
+        // --- 60fps Smooth Progress Bar Updates ---
+        function updateProgress() {
+            if (audio.duration && !isDragging) {
+                const percent = (audio.currentTime / audio.duration) * 100;
+                progressFill.style.width = `${percent}%`;
+                updateTimeDisplay(audio.currentTime, audio.duration);
+            }
+        }
+
+        function startSmoothProgress() {
+            stopSmoothProgress();
+            function render() {
+                updateProgress();
+                if (!audio.paused) {
+                    animationFrameId = requestAnimationFrame(render);
+                }
+            }
+            animationFrameId = requestAnimationFrame(render);
+        }
+
+        function stopSmoothProgress() {
+            if (animationFrameId) {
+                cancelAnimationFrame(animationFrameId);
+                animationFrameId = null;
+            }
+        }
+
+        // --- Interactive Progress Bar Scrubbing / Seeking (Desktop & Mobile) ---
+        function handleScrub(e) {
+            if (!audio.duration) return;
+
+            const rect = progressContainer.getBoundingClientRect();
+            // ClientX handling for desktop pointer / mobile touch events
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            let offset = clientX - rect.left;
+            let percent = offset / rect.width;
+
+            // Clamp between 0 and 1
+            percent = Math.max(0, Math.min(1, percent));
+            
+            progressFill.style.width = `${percent * 100}%`;
+            audio.currentTime = percent * audio.duration;
+            updateTimeDisplay(audio.currentTime, audio.duration);
+        }
+
+        // Pointer Events (Handles Mouse, Touch, & Stylus smoothly)
+        progressContainer.addEventListener('pointerdown', (e) => {
+            if (!audio.duration) return;
+            isDragging = true;
+            progressContainer.classList.add('dragging');
+            progressContainer.setPointerCapture(e.pointerId);
+            handleScrub(e);
+        });
+
+        progressContainer.addEventListener('pointermove', (e) => {
+            if (isDragging) {
+                handleScrub(e);
+            }
+        });
+
+        const endDrag = (e) => {
+            if (isDragging) {
+                isDragging = false;
+                progressContainer.classList.remove('dragging');
+                if (e.pointerId && progressContainer.hasPointerCapture(e.pointerId)) {
+                    progressContainer.releasePointerCapture(e.pointerId);
+                }
+            }
+        };
+
+        progressContainer.addEventListener('pointerup', endDrag);
+        progressContainer.addEventListener('pointercancel', endDrag);
+
+        audio.addEventListener('loadedmetadata', () => {
+            updateTimeDisplay(audio.currentTime, audio.duration);
         });
 
         document.addEventListener('DOMContentLoaded', () => {
