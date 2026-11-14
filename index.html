@@ -17,6 +17,10 @@
             box-sizing: border-box;
             margin: 0;
             padding: 0;
+            user-select: none;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
         }
 
         body {
@@ -224,6 +228,16 @@
             overflow: hidden;
         }
 
+        /* --- Blur Progressive Image Loading --- */
+        img {
+            filter: blur(8px);
+            transition: filter 0.5s ease-out;
+        }
+
+        img.loaded {
+            filter: blur(0px);
+        }
+
         /* --- Left Sidebar (Profile) --- */
         .profile-column {
             width: 240px;
@@ -299,6 +313,7 @@
             height: 75px;
             margin-right: 20px;
             perspective: 600px;
+            transform-style: preserve-3d;
             cursor: pointer;
             flex-shrink: 0;
         }
@@ -312,8 +327,10 @@
             border: 2px solid #000;
             box-shadow: 0 4px 8px rgba(0,0,0,0.4);
             /* Low framerate stutter spin using steps(8) */
-            animation: stutter-spin 1.6s infinite steps(8);
+            animation: stutter-spin 2.4s infinite steps(8);
             transform-style: preserve-3d;
+            backface-visibility: visible !important;
+            -webkit-backface-visibility: visible !important;
             position: relative;
         }
 
@@ -334,6 +351,8 @@
                 rgba(255,255,255,0.1) 360deg
             );
             mix-blend-mode: overlay;
+            backface-visibility: visible !important;
+            -webkit-backface-visibility: visible !important;
         }
 
         /* Center Hole */
@@ -341,17 +360,20 @@
             content: '';
             position: absolute;
             top: 50%; left: 50%;
-            transform: translate(-50%, -50%);
+            transform: translate(-50%, -50%) translateZ(1px);
             width: 18px; height: 18px;
             background: #ffffff;
             border: 2px solid #000;
             border-radius: 50%;
             z-index: 2;
+            backface-visibility: visible !important;
+            -webkit-backface-visibility: visible !important;
         }
 
         @keyframes stutter-spin {
-            0% { transform: rotateX(22deg) rotateY(0deg); }
-            100% { transform: rotateX(22deg) rotateY(360deg); }
+            0% { transform: rotateX(22deg) rotateY(-70deg); }
+            50% { transform: rotateX(22deg) rotateY(70deg); }
+            100% { transform: rotateX(22deg) rotateY(-70deg); }
         }
 
         /* Hover Sparkles */
@@ -472,13 +494,34 @@
             flex-shrink: 0;
         }
         
+        .player-title-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 4px;
+        }
+
         .player-title { 
             font-family: 'Press Start 2P', monospace; 
             font-size: 10px; 
             white-space: nowrap; 
             overflow: hidden; 
             text-overflow: ellipsis; 
-            margin-bottom: 4px;
+        }
+
+        /* Red Wi-Fi warning icon */
+        .wifi-icon {
+            display: none;
+            width: 14px;
+            height: 14px;
+            fill: #ff0000;
+            flex-shrink: 0;
+            animation: wifi-blink 0.8s infinite alternate;
+        }
+
+        @keyframes wifi-blink {
+            0% { opacity: 0.3; }
+            100% { opacity: 1; }
         }
         
         .player-status { 
@@ -651,7 +694,7 @@
         <nav class="nav-tabs">
             <a class="nav-tab active">Music</a>
             <a class="nav-tab glitchable">Shop</a>
-            <a class="nav-tab glitchable">Contact</a>
+            <a class="nav-tab" href="http://instagram.com/cheekyj1" target="_blank" rel="noopener noreferrer">Contact</a>
         </nav>
     </header>
 
@@ -766,7 +809,12 @@
     <footer class="media-player">
         <button class="player-btn" id="play-pause-btn" title="Play / Pause" aria-label="Play or Pause">▶</button>
         <div class="player-info">
-            <div class="player-title" id="player-title">System Idle...</div>
+            <div class="player-title-row">
+                <div class="player-title" id="player-title">System Idle...</div>
+                <svg class="wifi-icon" id="wifi-icon" viewBox="0 0 24 24">
+                    <path d="M12 3C7.03 3 2.56 4.97.94 8.06l1.94 2.42C4.16 7.85 7.8 6 12 6s7.84 1.85 9.12 4.48l1.94-2.42C21.44 4.97 16.97 3 12 3zm0 6c-3.11 0-5.91 1.16-8.03 3.08l1.94 2.42C7.5 13.11 9.61 12 12 12s4.5 1.11 6.09 2.5l1.94-2.42C17.91 10.16 15.11 9 12 9zm0 6c-1.52 0-2.9.56-3.96 1.48l3.96 4.95 3.96-4.95C14.9 15.56 13.52 15 12 15z"/>
+                </svg>
+            </div>
             <div class="player-status" id="player-status">Ready</div>
         </div>
         <div class="progress-bar-container" id="progress-container">
@@ -789,6 +837,7 @@
         const progressContainer = document.getElementById('progress-container');
         const playPauseBtn = document.getElementById('play-pause-btn');
         const timeDisplay = document.getElementById('time-display');
+        const wifiIcon = document.getElementById('wifi-icon');
 
         let isDragging = false;
         let animationFrameId = null;
@@ -991,6 +1040,23 @@
         progressContainer.addEventListener('pointerup', endDrag);
         progressContainer.addEventListener('pointercancel', endDrag);
 
+        // --- Audio Stall / Slow Connection Detection ---
+        audio.addEventListener('waiting', () => {
+            wifiIcon.style.display = 'inline-block';
+        });
+
+        audio.addEventListener('stalled', () => {
+            wifiIcon.style.display = 'inline-block';
+        });
+
+        audio.addEventListener('playing', () => {
+            wifiIcon.style.display = 'none';
+        });
+
+        audio.addEventListener('canplay', () => {
+            wifiIcon.style.display = 'none';
+        });
+
         audio.addEventListener('loadedmetadata', () => {
             updateTimeDisplay(audio.currentTime, audio.duration);
         });
@@ -998,7 +1064,21 @@
         document.addEventListener('DOMContentLoaded', () => {
             initializeTracks();
 
-            // Glitch stutter effect for non-functional tab buttons (Shop & Contact)
+            // Disable Context Menu on Images
+            document.querySelectorAll('img').forEach(img => {
+                img.addEventListener('contextmenu', (e) => e.preventDefault());
+
+                // Progressive Blur Loading
+                if (img.complete) {
+                    img.classList.add('loaded');
+                } else {
+                    img.addEventListener('load', () => {
+                        img.classList.add('loaded');
+                    });
+                }
+            });
+
+            // Glitch stutter effect for non-functional tab buttons (Shop)
             document.querySelectorAll('.glitchable').forEach(tab => {
                 tab.addEventListener('click', (e) => {
                     e.preventDefault();
